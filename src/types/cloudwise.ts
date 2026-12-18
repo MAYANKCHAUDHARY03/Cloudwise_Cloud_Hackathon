@@ -15,10 +15,17 @@ export interface WorkloadInput {
   elasticModel: ElasticOptionKey;
 }
 
+export interface ModelTradeOffs {
+  advantages: string[];
+  limitations: string[];
+}
+
 export interface RecommendationResult {
   serviceModel: ServiceModel;
   deploymentModel: DeploymentModel;
   reasons: string[];
+  serviceTradeOffs: ModelTradeOffs;
+  deploymentTradeOffs: ModelTradeOffs;
 }
 
 export interface MonthlyCostRow {
@@ -60,9 +67,15 @@ export interface CostComparisonResult {
   hoursPerMonth: number;
   models: MonthlyCostRow[];
   cheapestCloudModelId: string;
-  mixedPlan: MixedPlanResult;
-  breakEven: BreakEvenResult;
+  mixedPlan?: MixedPlanResult;
+  breakEven?: BreakEvenResult;
 }
+
+export type ScalingEventType =
+  | "steady"
+  | "scale_up_queued"
+  | "scale_up_ready"
+  | "scale_down";
 
 export interface HourlyElasticityPoint {
   hour: number;
@@ -71,6 +84,7 @@ export interface HourlyElasticityPoint {
   activeInstances: number;
   fixedPeakInstances: number;
   utilisationPercent: number;
+  scalingEvent: ScalingEventType;
   isSlaBreach: boolean;
   isHardOverload: boolean;
 }
@@ -84,11 +98,14 @@ export interface ElasticitySimulationResult {
   minInstances: number;
   scaleUpDelayHours: number;
   fixedPeakInstances: number;
+  fixedDailyInstanceHours: number;
+  elasticDailyInstanceHours: number;
   fixedMonthlyComputeCostInr: number;
   elasticMonthlyComputeCostInr: number;
   monthlySavingsInr: number;
   overProvisioningWastePercent: number;
   slaBreachHours: number[];
+  hardOverloadHours: number[];
   hourly: HourlyElasticityPoint[];
 }
 
@@ -107,6 +124,20 @@ export interface SavedScenario {
   cost_breakdown: CostComparisonResult;
   simulation: ElasticitySimulationResult;
   created_at: string;
+}
+
+export interface ScenarioComparisonDeltas {
+  cheapestCloudDeltaInr: number;
+  onPremDeltaInr: number;
+  elasticSavingsDeltaInr: number;
+  wastePercentDelta: number;
+  slaBreachCountDelta: number;
+}
+
+export interface ScenarioComparisonResult {
+  scenarioA: SavedScenario;
+  scenarioB: SavedScenario;
+  deltas: ScenarioComparisonDeltas;
 }
 
 export interface HealthResponse {

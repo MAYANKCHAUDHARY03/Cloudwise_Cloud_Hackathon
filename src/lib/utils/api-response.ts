@@ -38,6 +38,12 @@ export function notFound(message = "Resource not found"): NextResponse<ApiErrorB
   return NextResponse.json({ error: message }, { status: 404 });
 }
 
+export function serviceUnavailable(
+  message = "Database service is not configured yet"
+): NextResponse<ApiErrorBody> {
+  return NextResponse.json({ error: message }, { status: 503 });
+}
+
 export function notImplemented(
   message = "Feature not implemented yet"
 ): NextResponse<ApiErrorBody> {

@@ -1,4 +1,5 @@
-import { badRequest, notImplemented, serverError } from "@/lib/utils/api-response";
+import { runWorkloadEstimate } from "@/engines/estimate";
+import { badRequest, ok, serverError } from "@/lib/utils/api-response";
 import { workloadInputSchema } from "@/lib/validation/workload.schema";
 
 export async function POST(request: Request) {
@@ -13,10 +14,9 @@ export async function POST(request: Request) {
       return badRequest("Workload input validation failed.", parsed.error);
     }
 
-    return notImplemented(
-      "Workload validated successfully. Estimation engines are scheduled for Phase 4."
-    );
+    const result = runWorkloadEstimate(parsed.data);
+    return ok(result);
   } catch {
-    return serverError("Unexpected error while handling /api/estimate.");
+    return serverError("Unexpected error while estimating workload.");
   }
 }

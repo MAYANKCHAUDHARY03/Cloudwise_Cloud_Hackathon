@@ -1,10 +1,34 @@
-import { badRequest, notImplemented, serverError } from "@/lib/utils/api-response";
+import {
+  listScenarios,
+  saveScenario,
+  ScenarioDatabaseError,
+  ScenarioValidationError,
+  SupabaseConfigurationError,
+} from "@/engines/scenarios";
+import {
+  badRequest,
+  created,
+  ok,
+  serverError,
+  serviceUnavailable,
+} from "@/lib/utils/api-response";
 import { scenarioCreateSchema } from "@/lib/validation/workload.schema";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
-  return notImplemented(
-    "Scenario listing endpoint is scheduled for Phase 5 (Supabase integration)."
-  );
+  try {
+    const scenarios = await listScenarios();
+    return ok({ scenarios });
+  } catch (error) {
+    if (error instanceof SupabaseConfigurationError) {
+      return serviceUnavailable(error.message);
+    }
+    if (error instanceof ScenarioDatabaseError) {
+      return serverError(error.message);
+    }
+    return serverError("Unexpected error while fetching saved scenarios.");
+  }
 }
 
 export async function POST(request: Request) {
@@ -19,10 +43,22 @@ export async function POST(request: Request) {
       return badRequest("Scenario payload validation failed.", parsed.error);
     }
 
-    return notImplemented(
-      "Scenario payload validated. Persistence is scheduled for Phase 5 (Supabase integration)."
-    );
-  } catch {
-    return serverError("Unexpected error while handling /api/scenarios.");
+    const scenario = await saveScenario(parsed.data.name, parsed.data);
+    return created({
+      id: scenario.id,
+      shareUrl: `/scenario/${scenario.id}`,
+      scenario,
+    });
+  } catch (error) {
+    if (error instanceof ScenarioValidationError) {
+      return badRequest(error.message);
+    }
+    if (error instanceof SupabaseConfigurationError) {
+      return serviceUnavailable(error.message);
+    }
+    if (error instanceof ScenarioDatabaseError) {
+      return serverError(error.message);
+    }
+    return serverError("Unexpected error while saving scenario.");
   }
 }

@@ -1,5 +1,5 @@
-import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
+import { CloudWiseWorkspace } from "@/components/dashboard/CloudWiseWorkspace";
 
 export default function DashboardPage() {
-  return <DashboardOverview />;
+  return <CloudWiseWorkspace />;
 }
